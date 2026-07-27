@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "569551521311",
+    "project_id": "home-helper-dev",
+    "storage_bucket": "home-helper-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569551521311:android:5d0a75215be5698281b72a",
+        "android_client_info": {
+          "package_name": "com.homehelper"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBkAhjku-cjX5FYNAml9v2J9P5srqAWnlU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

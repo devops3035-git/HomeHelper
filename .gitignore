@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+backend/venv/
+
+# Environment / secrets
+.env
+backend/.env
+backend/serviceAccountKey.json
+
+# Node
+node_modules/
+
+# React Native / Android / iOS build output
+mobile/HomeHelper/android/build/
+mobile/HomeHelper/android/app/build/
+mobile/HomeHelper/android/.gradle/
+mobile/HomeHelper/ios/build/
+mobile/HomeHelper/ios/Pods/
+
+# OS
+.DS_Store

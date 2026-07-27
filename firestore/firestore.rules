@@ -1,0 +1,93 @@
+rules_version = '2';
+
+
+// Home Helper — Firestore security rules
+//
+// Ownership is structural: everything a user owns lives under /users/{userId}.
+// The mobile app talks to the FastAPI backend (which uses the Admin SDK and
+// bypasses these rules), so these rules are the safety net for any direct
+// client access. Deny-by-default; a signed-in user can only ever touch their
+// own subtree.
+
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+
+    function positiveAmount(field) {
+      return request.resource.data[field] is number
+             && request.resource.data[field] > 0;
+    }
+
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+                    && request.resource.data.email is string;
+      allow update: if isOwner(userId)
+                    && request.resource.data.email == resource.data.email;
+      allow delete: if false; // account deletion goes through the backend
+
+
+      match /expenses/{expenseId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+                              && positiveAmount('amount')
+                              && request.resource.data.category is string
+                              && request.resource.data.date is timestamp;
+      }
+
+
+      match /budgets/{monthKey} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+                              && request.resource.data.amount is number
+                              && request.resource.data.amount >= 0
+                              && request.resource.data.month >= 1
+                              && request.resource.data.month <= 12;
+      }
+
+
+      match /reminders/{reminderId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+                              && request.resource.data.title is string
+                              && request.resource.data.due_date is timestamp;
+      }
+
+
+      match /reminderLogs/{logId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if false; // history is append-only
+        allow delete: if isOwner(userId);
+      }
+
+
+      match /categoryItems/{itemId} {
+        allow read, write: if isOwner(userId);
+      }
+
+
+      match /devices/{fcmToken} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+
+    // Anything not matched above is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
